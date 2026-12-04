@@ -1,9 +1,6 @@
 server:
   port: 8080
   servlet:
-    encoding:
-      charset: UTF-8
-      force: true
     session:
       timeout: 120s # 세션 타임아웃
   tomcat:
@@ -69,8 +66,12 @@ spring:
 
     data:
       redis:
-        host: ${REDIS_HOST:redis}
+        host: ${REDIS_HOST:todoingredis}
         port: ${REDIS_PORT:6379}
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
 
 
 management:
