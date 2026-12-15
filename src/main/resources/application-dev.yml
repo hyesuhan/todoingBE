@@ -68,6 +68,7 @@ spring:
       redis:
         host: ${REDIS_HOST:todoingredis}
         port: ${REDIS_PORT:6379}
+        timeout: 2000 # Redis 명령 타임아웃(ms) - 기본 60초라 Redis 장애 시 요청 스레드가 오래 묶임
   servlet:
     encoding:
       charset: UTF-8

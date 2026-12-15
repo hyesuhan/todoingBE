@@ -5,6 +5,8 @@ import hongik.Todoing.infrastructure.apiPayload.code.status.ErrorStatus;
 import hongik.Todoing.infrastructure.apiPayload.exception.GeneralException;
 import hongik.Todoing.infrastructure.config.EmailStreamConfig;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.redis.connection.RedisStreamCommands.TrimOptions;
+import org.springframework.data.redis.connection.RedisStreamCommands.XAddOptions;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -48,7 +50,9 @@ public class EmailVerificationCommandService {
 
         // 발송은 Redis Streams에 적재만 하고 반환 - 별도 컨슈머(EmailStreamListener)가 처리.
         // 앱이 재가동돼도 스트림에 남아있는 항목은 사라지지 않음(Redis AOF+RDB 전제).
-        redisTemplate.opsForStream().add(EmailStreamConfig.STREAM_KEY, Map.of("email", email, "code", code));
+        // MAXLEN으로 ACK된(처리 끝난) 오래된 엔트리를 트리밍 - 안 하면 스트림이 무한히 커짐.
+        redisTemplate.opsForStream().add(EmailStreamConfig.STREAM_KEY, Map.of("email", email, "code", code),
+                XAddOptions.trim(TrimOptions.maxLen(EmailStreamConfig.STREAM_MAX_LEN).approximate()));
     }
 
     public void verifyCode(String email, String code) {

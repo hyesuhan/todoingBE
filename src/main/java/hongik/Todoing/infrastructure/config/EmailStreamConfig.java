@@ -24,9 +24,9 @@ public class EmailStreamConfig {
     public static final String STREAM_KEY = "auth:email:send-stream";
     public static final String CONSUMER_GROUP = "email-send-group";
     private static final String CONSUMER_NAME_PREFIX = "email-send-consumer-";
-    // 컨슈머 1개로는 SMTP 지연 상황에서 순차 처리라 처리량이 심각하게 밀림(loadtest3 참고) -
-    // Redis Streams의 경쟁 컨슈머 패턴으로 같은 그룹에 여러 개 등록해 병렬로 처리
     private static final int CONSUMER_COUNT = 4;
+
+    public static final long STREAM_MAX_LEN = 1000;
 
     private final StringRedisTemplate redisTemplate;
     private final EmailStreamListener emailStreamListener;
